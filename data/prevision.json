@@ -1,25 +1,17 @@
 {
   "version": 2,
-  "current": null,
+  "current": {
+    "timestamp": "2026-12-06T17:37:30.000Z",
+    "directed": null,
+    "tennis": 15,
+    "squash": null,
+    "fronton": 0
+  },
   "metric": "future_reservation_equivalents",
-  "generated_at": "2026-12-06T17:23:01.949Z",
-  "valid_until": "2026-12-06T17:48:01.949Z",
+  "generated_at": "2026-12-06T17:38:01.832Z",
+  "valid_until": "2026-12-06T18:03:01.832Z",
   "horizon_minutes": 120,
   "points": [
-    {
-      "timestamp": "2026-12-06T17:37:30.000Z",
-      "directed": null,
-      "tennis": 15,
-      "squash": null,
-      "fronton": 0
-    },
-    {
-      "timestamp": "2026-12-06T17:52:30.000Z",
-      "directed": null,
-      "tennis": 15,
-      "squash": null,
-      "fronton": 0
-    },
     {
       "timestamp": "2026-12-06T18:07:30.000Z",
       "directed": null,
@@ -50,6 +42,13 @@
     },
     {
       "timestamp": "2026-12-06T19:07:30.000Z",
+      "directed": null,
+      "tennis": 15,
+      "squash": null,
+      "fronton": 0
+    },
+    {
+      "timestamp": "2026-12-06T19:22:30.000Z",
       "directed": null,
       "tennis": 15,
       "squash": null,
