@@ -124,11 +124,17 @@ h1{font-size:23px;line-height:1.2;letter-spacing:-.85px;font-weight:800;margin:0
 .heat-cell:hover{transform:scale(1.055);outline:1px solid #99b1d0;z-index:1}
 .heat-0{background:#f3f6fa;color:#bcc8d5}
 .heat-4,.heat-5{color:#fff}
+.fitness-filters{display:flex;flex-wrap:wrap;gap:8px 12px;margin:0 0 17px}
+.fitness-filters .heatmap-filters{margin:0}
 .recommendation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .recommendation{background:linear-gradient(130deg,#f8fbff,#f1f7fd);border:1px solid #e4edf8;border-radius:14px;padding:17px 19px;display:flex;flex-direction:column;gap:9px}
-.recommendation strong{font-size:15px;color:#254768}
-.recommendation span{font-size:14px;font-weight:730;color:#2a6586}
-.recommendation small{font-size:11px;color:#879bb1}
+.recommendation h3{margin:0;color:#254768;font-size:15px}
+.recommendation-slots{display:grid;gap:8px;margin:0}
+.recommendation-slots>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:8px;border-top:1px solid #e4edf8;padding-top:8px}
+.recommendation-slots dt{font-size:12px;color:#526987}
+.recommendation-slots dd{display:grid;gap:3px;margin:0}
+.recommendation-slots strong{font-size:14px;color:#254768;font-variant-numeric:tabular-nums}
+.recommendation-slots small{font-size:11px;color:#526987;line-height:1.35}
 #fitnessRecommendationNote{margin-top:10px}
 .muted-copy{font-size:12px;color:#8997ab;line-height:1.6;margin:2px 0}
 .method-note{font-size:11px;line-height:1.65;text-align:center;color:#8997ac;margin:23px 0 26px}

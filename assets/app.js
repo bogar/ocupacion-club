@@ -74,6 +74,10 @@ const archiveMonths=new Set(), archiveData=new Map();
 let data=[], latestSnapshot=null, readingStatus=null, selectedMonth=null, selectedDay=null, period=1;
 let heatmapPeriod='habitual';
 let fitnessDuration=30;
+let fitnessPeriod='all';
+const fitnessPeriods=[
+ ['morning','Mañana'],['midday','De 12 a 17'],['evening','Desde las 17']
+];
 let recentRows=[],liveRows=[],recentSignature=null,liveSignature=null;
 let historyLoaded=false,historyInFlight=null,liveInFlight=null;
 let quickMode=false,initializing=true;
@@ -920,20 +924,51 @@ function renderHeatmap(){
  $('heatmap').setAttribute('aria-label',subtitle);
  heat(grid,labels,caption);
 }
+function fitnessClock(minutes){
+ return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+}
+function fitnessDayCard(weekday,slots,periods){
+ const card=document.createElement('article');card.className='recommendation';
+ const title=document.createElement('h3');
+ title.textContent=weekday===window.OcupacionFitness.HOLIDAY?'Festivos':names[weekday];
+ const list=document.createElement('dl');list.className='recommendation-slots';
+ for(const [period,label] of periods){
+  const row=document.createElement('div'),term=document.createElement('dt'),value=document.createElement('dd');
+  row.dataset.period=period;
+  term.textContent=label;
+  const slot=slots.find(item=>item.period===period);
+  if(slot){
+   const interval=document.createElement('strong'),detail=document.createElement('small');
+   interval.textContent=fitnessClock(slot.start)+'–'+fitnessClock(slot.end);
+   detail.textContent=number(Math.round(slot.mean))+' personas de media · '+slot.days+' jornadas';
+   value.append(interval,detail);
+  }else{
+   value.className='muted-copy';
+   value.textContent='Sin franja disponible';
+  }
+  row.append(term,value);list.append(row);
+ }
+ card.append(title,list);
+ return card;
+}
 function recommendations(pattern){
  $('recommendationsScope').textContent=selectedMonth?monthLabel(selectedMonth):'Últimos 30 días';
- document.querySelectorAll('[data-fitness-duration]').forEach(button=>{
-  const active=Number(button.dataset.fitnessDuration)===fitnessDuration;
+ document.querySelectorAll('[data-fitness-duration],[data-fitness-period]').forEach(button=>{
+  const {fitnessDuration:duration,fitnessPeriod:period}=button.dataset;
+  const active=duration?Number(duration)===fitnessDuration:period===fitnessPeriod;
   button.classList.toggle('selected',active);
   button.setAttribute('aria-pressed',String(active));
  });
  const target=$('recommendations');target.replaceChildren();
  const note=$('fitnessRecommendationNote');
- const {slots,hasHoliday,calendarIncomplete}=window.OcupacionFitness.recommend(pattern,info,fitnessDuration);
+ const result=window.OcupacionFitness.recommend(pattern,info,fitnessDuration);
+ const slots=fitnessPeriod==='all'?result.slots:result.slots.filter(slot=>slot.period===fitnessPeriod);
+ const isHoliday=slot=>slot.weekday===window.OcupacionFitness.HOLIDAY;
  const calendarNote='Se han omitido fechas sin calendario de festivos confirmado.';
  note.textContent=[
-  slots.length&&!hasHoliday?'Festivos sin suficientes datos. Se necesitan al menos tres jornadas comparables.':'',
-  calendarIncomplete?calendarNote:''
+  slots.length&&fitnessPeriod!=='evening'&&!slots.some(isHoliday)?
+   'Festivos sin suficientes datos. Se necesitan al menos tres jornadas comparables.':'',
+  result.calendarIncomplete?calendarNote:''
  ].filter(Boolean).join(' ');
  note.hidden=!note.textContent;
  if(!slots.length){
@@ -946,23 +981,18 @@ function recommendations(pattern){
   $('insightText').textContent='Todavía faltan lecturas comparables para sugerir una franja de fitness.';
   return;
  }
- const clock=minutes=>String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
- const isHoliday=slot=>slot.weekday===window.OcupacionFitness.HOLIDAY;
+ const days=new Map();
  for(const slot of slots){
-  const e=document.createElement('article');e.className='recommendation';
-  for(const [tag,text] of [
-   ['strong',(isHoliday(slot)?'Festivos':names[slot.weekday])+' · '+clock(slot.start)+'–'+clock(slot.end)],
-   ['span',number(Math.round(slot.mean))+' personas de media en el club'],
-   ['small',slot.days+' jornadas comparadas']
-  ]){
-   const n=document.createElement(tag);n.textContent=text;e.append(n);
-  }
-  target.append(e);
+  if(!days.has(slot.weekday))days.set(slot.weekday,[]);
+  days.get(slot.weekday).push(slot);
  }
- const best=slots[0];
+ const periods=fitnessPeriod==='all'?fitnessPeriods:fitnessPeriods.filter(([period])=>period===fitnessPeriod);
+ for(const [weekday,daySlots] of days)target.append(fitnessDayCard(weekday,daySlots,periods));
+ const ordinary=slots.filter(slot=>!isHoliday(slot));
+ const best=(ordinary.length?ordinary:slots).reduce((a,b)=>b.mean<a.mean?b:a);
  const day=isHoliday(best)?'un festivo':'el '+names[best.weekday].toLowerCase();
- $('insightText').textContent='Para planificar una visita a fitness, prueba '+day+' de '+clock(best.start)+
-  ' a '+clock(best.end)+'. La media es del club completo.';
+ $('insightText').textContent='Para planificar una visita a fitness, prueba '+day+' de '+fitnessClock(best.start)+
+  ' a '+fitnessClock(best.end)+'. La media es del club completo.';
 }
 function renderAnalytics(){
  const rows=selectionRows();
@@ -1070,6 +1100,10 @@ document.querySelectorAll('[data-heatmap-period]').forEach(button=>button.addEve
 }));
 document.querySelectorAll('[data-fitness-duration]').forEach(button=>button.addEventListener('click',()=>{
  fitnessDuration=Number(button.dataset.fitnessDuration);
+ recommendations(patternRows());
+}));
+document.querySelectorAll('[data-fitness-period]').forEach(button=>button.addEventListener('click',()=>{
+ fitnessPeriod=button.dataset.fitnessPeriod;
  recommendations(patternRows());
 }));
 document.querySelectorAll('[data-days]').forEach(button=>button.addEventListener('click',()=>{

@@ -8,6 +8,11 @@
  const SLOT_MINUTES=30;
  const MIN_DAYS=3;
  const HOLIDAY=7;
+ const PERIODS=[
+  {id:'morning',start:0,end:12*60},
+  {id:'midday',start:12*60,end:17*60},
+  {id:'evening',start:17*60,end:24*60}
+ ];
  const WEEKDAY_HOURS=[6*60+30,22*60+30];
  const SATURDAY_HOURS=[8*60,21*60];
  const HOLIDAY_HOURS=[8*60,14*60];
@@ -30,10 +35,13 @@
   return (first.sum/first.count+second.sum/second.count)/2;
  }
 
- function bestSlot(slots,weekday,duration){
+ function bestSlots(slots,weekday,duration){
   const fullHour=duration===2*SLOT_MINUTES;
-  let best=null;
+  const bestByPeriod=new Map();
   for(const [start,dates] of slots){
+   const end=start+duration;
+   const period=PERIODS.find(part=>start>=part.start&&end<=part.end);
+   if(!period)continue;
    const nextDates=fullHour?slots.get(start+SLOT_MINUTES):dates;
    if(!nextDates)continue;
    let days=0,total=0;
@@ -46,11 +54,12 @@
    }
    if(days<MIN_DAYS)continue;
    const mean=total/days;
+   const best=bestByPeriod.get(period.id);
    if(!best||mean<best.mean||(mean===best.mean&&start<best.start)){
-    best={weekday,start,end:start+duration,days,mean};
+    bestByPeriod.set(period.id,{weekday,period:period.id,start,end,days,mean});
    }
   }
-  return best;
+  return [...bestByPeriod.values()].sort((a,b)=>a.start-b.start);
  }
 
  function recommend(rows,getInfo,duration=SLOT_MINUTES){
@@ -80,11 +89,8 @@
    half.sum+=row.people;
    half.count++;
   }
-  const bestByDay=groups.map((slots,weekday)=>bestSlot(slots,weekday,duration));
-  const holiday=bestByDay.pop();
-  const slots=bestByDay.filter(Boolean).sort((a,b)=>a.mean-b.mean||a.weekday-b.weekday);
-  if(holiday)slots.push(holiday);
-  return {slots,hasHoliday:!!holiday,calendarIncomplete};
+  const slots=groups.flatMap((windows,weekday)=>bestSlots(windows,weekday,duration));
+  return {slots,calendarIncomplete};
  }
 
  return {recommend,HOLIDAY};
