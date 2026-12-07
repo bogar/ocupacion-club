@@ -22,8 +22,8 @@ function rows(days,samples){
   return samples.map(([time,people,mode])=>({time:new Date(day+'T'+time+':00'+offset),people,mode}));
  });
 }
-function slot(weekday,start,mean,days=3){
- return {weekday,start,end:start+30,mean,days};
+function slot(weekday,start,mean,days=3,duration=30){
+ return {weekday,start,end:start+duration,mean,days};
 }
 
 const mondays=['2026-11-23','2026-11-30','2026-12-07'];
@@ -114,4 +114,44 @@ test('el mapa de calor general conserva las observaciones fuera del horario de f
  const pattern=rows([day],[['19:00',55],['19:15',65]]);
  assert.deepEqual(recommend(pattern,info).slots,[]);
  assert.deepEqual(dailyBuckets(pattern,[day],info)[0][19-6],{mean:60,days:1});
+});
+
+test('muestra la mejor franja de cada día semanal con datos y una aparte para festivos',()=>{
+ const pattern=rows([...Array.from({length:7},(_,weekday)=>
+  [2,9,16].map(monday=>'2026-11-'+String(monday+weekday).padStart(2,'0'))).flat(),
+  '2026-12-08','2026-12-25','2026-12-26'],
+ [['08:00',20],['08:15',20],['08:30',20],['08:45',20],['09:00',30],['09:15',30]]);
+ for(const duration of [30,60]){
+  assert.deepEqual(recommend(pattern,info,duration).slots,
+   Array.from({length:8},(_,weekday)=>slot(weekday,480,20,3,duration)));
+ }
+});
+
+test('una hora exige mediciones en los cuatro cuartos de las mismas tres fechas',()=>{
+ const incomplete=[
+  ...rows(mondays,[['06:30',10],['06:45',10]]),
+  ...rows([mondays[2],'2026-12-14','2026-12-21'],[['07:00',40],['07:15',40]])
+ ];
+ assert.equal(recommend(incomplete,info,30).slots.length,1);
+ assert.deepEqual(recommend(incomplete,info,60).slots,[]);
+ const gaps=rows(mondays.slice(0,2),[['07:00',40],['07:15',0,'estimated_missing']]);
+ assert.deepEqual(recommend([...incomplete,...gaps],info,60).slots,[]);
+ const measured=rows(mondays.slice(0,2),[['07:15',40,'measured']]);
+ assert.deepEqual(recommend([...incomplete,...gaps,...measured],info,60).slots,[slot(0,390,25,3,60)]);
+});
+
+test('ordena por el aforo de la hora completa y puede recomendar otra franja que a 30 minutos',()=>{
+ const pattern=rows(mondays,[['06:30',0],['06:45',0],['07:00',100],['07:15',100],
+  ['07:30',24],['07:45',24],['08:00',24],['08:15',24]]);
+ assert.deepEqual(recommend(pattern,info).slots,[slot(0,390,0)]);
+ assert.deepEqual(recommend(pattern,info,60).slots,[slot(0,450,24,3,60)]);
+});
+
+test('una hora puede acabar a las 22:30 y respeta un cierre anticipado en festivo',()=>{
+ const last=rows(mondays,[['21:30',60],['21:45',60],['22:00',20],['22:15',20],['22:30',0],['22:45',0]]);
+ assert.deepEqual(recommend(last,info,60).slots,[slot(0,1290,40,3,60)]);
+ const holidays=rows(['2026-01-06','2026-12-08','2026-12-26'],
+  [['13:00',10],['13:15',10],['13:30',10],['13:45',10]]);
+ assert.deepEqual(recommend(holidays,info).slots,[slot(HOLIDAY,780,10)]);
+ assert.deepEqual(recommend(holidays,info,60).slots,[]);
 });

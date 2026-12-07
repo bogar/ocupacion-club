@@ -15,8 +15,8 @@
   <script src="assets/desglose-archive.js?v=20261123" defer></script>
   <script src="assets/prevision-model.js?v=20261123-actual" defer></script>
   <script src="assets/gaps-model.js?v=20261124" defer></script>
-  <script src="assets/fitness-model.js?v=20261207" defer></script>
-  <script src="assets/app.js?v=20261207-fitness" defer></script>
+  <script src="assets/fitness-model.js?v=20261207-duracion" defer></script>
+  <script src="assets/app.js?v=20261207-fitness-duracion" defer></script>
   <script src="assets/insights.js" defer></script>
   <script src="assets/rooms.js" defer></script>
 </head>
@@ -183,7 +183,11 @@
     </section>
 
     <section class="panel section-panel recommendations" aria-labelledby="bestTitle">
-      <div class="section-header"><div><h2 id="bestTitle">Franjas habitualmente tranquilas</h2><p class="section-subtitle">Orientación para fitness en su horario de apertura, a partir del aforo de todo el club.</p></div><div class="scope-pill" id="recommendationsScope">Últimos 30 días</div></div>
+      <div class="section-header"><div><h2 id="bestTitle">Franjas habitualmente tranquilas</h2><p class="section-subtitle">La mejor franja disponible por día dentro del horario de fitness, según el aforo de todo el club.</p></div><div class="scope-pill" id="recommendationsScope">Últimos 30 días</div></div>
+      <div class="heatmap-filters" role="group" aria-label="Duración de la visita a fitness">
+        <button type="button" data-fitness-duration="30" class="selected" aria-pressed="true" aria-controls="recommendations">30 min</button>
+        <button type="button" data-fitness-duration="60" aria-pressed="false" aria-controls="recommendations">1 hora</button>
+      </div>
       <div id="recommendations" class="recommendation-grid"><p class="muted-copy">Recopilando lecturas para encontrar patrones fiables.</p></div>
       <p class="muted-copy" id="fitnessRecommendationNote" hidden></p>
     </section>
