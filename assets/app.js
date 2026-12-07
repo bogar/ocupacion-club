@@ -73,6 +73,7 @@ function parse(csv){
 const archiveMonths=new Set(), archiveData=new Map();
 let data=[], latestSnapshot=null, readingStatus=null, selectedMonth=null, selectedDay=null, period=1;
 let heatmapPeriod='habitual';
+let fitnessDuration=30;
 let recentRows=[],liveRows=[],recentSignature=null,liveSignature=null;
 let historyLoaded=false,historyInFlight=null,liveInFlight=null;
 let quickMode=false,initializing=true;
@@ -921,9 +922,14 @@ function renderHeatmap(){
 }
 function recommendations(pattern){
  $('recommendationsScope').textContent=selectedMonth?monthLabel(selectedMonth):'Últimos 30 días';
+ document.querySelectorAll('[data-fitness-duration]').forEach(button=>{
+  const active=Number(button.dataset.fitnessDuration)===fitnessDuration;
+  button.classList.toggle('selected',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
  const target=$('recommendations');target.replaceChildren();
  const note=$('fitnessRecommendationNote');
- const {slots,hasHoliday,calendarIncomplete}=window.OcupacionFitness.recommend(pattern,info);
+ const {slots,hasHoliday,calendarIncomplete}=window.OcupacionFitness.recommend(pattern,info,fitnessDuration);
  const calendarNote='Se han omitido fechas sin calendario de festivos confirmado.';
  note.textContent=[
   slots.length&&!hasHoliday?'Festivos sin suficientes datos. Se necesitan al menos tres jornadas comparables.':'',
@@ -934,7 +940,8 @@ function recommendations(pattern){
   const p=document.createElement('p');p.className='muted-copy';
   p.textContent=monthLoading?'Cargando histórico mensual…':monthError?
    'No se ha podido cargar este periodo.':
-   'Se necesitan lecturas en la misma franja de al menos tres jornadas comparables.';
+   fitnessDuration===60?'Se necesitan lecturas en cada cuarto de la misma hora durante al menos tres jornadas comparables.':
+    'Se necesitan lecturas en la misma franja de al menos tres jornadas comparables.';
   target.append(p);
   $('insightText').textContent='Todavía faltan lecturas comparables para sugerir una franja de fitness.';
   return;
@@ -1060,6 +1067,10 @@ async function selectMonth(month){
 document.querySelectorAll('[data-heatmap-period]').forEach(button=>button.addEventListener('click',()=>{
  heatmapPeriod=button.dataset.heatmapPeriod;
  renderHeatmap();
+}));
+document.querySelectorAll('[data-fitness-duration]').forEach(button=>button.addEventListener('click',()=>{
+ fitnessDuration=Number(button.dataset.fitnessDuration);
+ recommendations(patternRows());
 }));
 document.querySelectorAll('[data-days]').forEach(button=>button.addEventListener('click',()=>{
  ++dayRequest;

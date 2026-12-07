@@ -23,25 +23,38 @@
   '2026-01-06':[8*60,13*60+30]
  };
 
- function bestSlot(slots,weekday){
+ function halfHourMean(slot){
+  if(!slot)return null;
+  const [first,second]=slot;
+  if(!first.count||!second.count)return null;
+  return (first.sum/first.count+second.sum/second.count)/2;
+ }
+
+ function bestSlot(slots,weekday,duration){
+  const fullHour=duration===2*SLOT_MINUTES;
   let best=null;
   for(const [start,dates] of slots){
+   const nextDates=fullHour?slots.get(start+SLOT_MINUTES):dates;
+   if(!nextDates)continue;
    let days=0,total=0;
-   for(const [first,second] of dates.values()){
-    if(!first.count||!second.count)continue;
-    total+=(first.sum/first.count+second.sum/second.count)/2;
+   for(const [day,readings] of dates){
+    const first=halfHourMean(readings);
+    const second=fullHour?halfHourMean(nextDates.get(day)):first;
+    if(first===null||second===null)continue;
+    total+=(first+second)/2;
     days++;
    }
    if(days<MIN_DAYS)continue;
    const mean=total/days;
    if(!best||mean<best.mean||(mean===best.mean&&start<best.start)){
-    best={weekday,start,end:start+SLOT_MINUTES,days,mean};
+    best={weekday,start,end:start+duration,days,mean};
    }
   }
   return best;
  }
 
- function recommend(rows,getInfo){
+ function recommend(rows,getInfo,duration=SLOT_MINUTES){
+  if(duration!==SLOT_MINUTES&&duration!==2*SLOT_MINUTES)throw RangeError('Duración de franja inválida');
   const groups=Array.from({length:8},()=>new Map());
   let calendarIncomplete=false;
   for(const row of rows){
@@ -67,10 +80,9 @@
    half.sum+=row.people;
    half.count++;
   }
-  const bestByDay=groups.map(bestSlot);
+  const bestByDay=groups.map((slots,weekday)=>bestSlot(slots,weekday,duration));
   const holiday=bestByDay.pop();
-  const slots=bestByDay.filter(Boolean).sort((a,b)=>a.mean-b.mean||a.weekday-b.weekday)
-   .slice(0,holiday?2:3);
+  const slots=bestByDay.filter(Boolean).sort((a,b)=>a.mean-b.mean||a.weekday-b.weekday);
   if(holiday)slots.push(holiday);
   return {slots,hasHoliday:!!holiday,calendarIncomplete};
  }
