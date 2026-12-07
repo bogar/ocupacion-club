@@ -23,7 +23,8 @@ function rows(days,samples){
  });
 }
 function slot(weekday,start,mean,days=3,duration=30){
- return {weekday,start,end:start+duration,mean,days};
+ const period=start<720?'morning':start<1020?'midday':'evening';
+ return {weekday,period,start,end:start+duration,mean,days};
 }
 
 const mondays=['2026-11-23','2026-11-30','2026-12-07'];
@@ -48,7 +49,7 @@ for(const {day,dates,close,last} of [
   const closeMinute=Number(close.slice(0,2))*60;
   const pattern=rows(dates,[['07:30',0],['07:45',0],['08:00',10],['08:15',12],
    [last,20],[last.slice(0,2)+':45',22],[close,0],[close.slice(0,2)+':15',0]]);
-  assert.deepEqual(recommend(pattern,info).slots,[slot(day,480,11)]);
+  assert.deepEqual(recommend(pattern,info).slots,[slot(day,480,11),slot(day,closeMinute-30,21)]);
   assert.deepEqual(recommend(pattern.filter(row=>info(row.time).minute!==480),info).slots,
    [slot(day,closeMinute-30,21)]);
  });
@@ -60,9 +61,9 @@ test('los festivos nacionales, autonómicos y locales se agrupan aparte y cierra
   ['07:30',0],['07:45',0],['08:00',10],['08:15',12],['14:00',0],['14:15',0]
  ]);
  assert.deepEqual(recommend([...ordinary,...holidays],info),{
-  slots:[slot(1,480,91),slot(HOLIDAY,480,11)],hasHoliday:true,calendarIncomplete:false
+  slots:[slot(1,480,91),slot(HOLIDAY,480,11)],calendarIncomplete:false
  });
- assert.equal(recommend([...ordinary,...holidays.slice(0,12)],info).hasHoliday,false);
+ assert.deepEqual(recommend([...ordinary,...holidays.slice(0,12)],info).slots,[slot(1,480,91)]);
 });
 
 test('aplica las excepciones de cierre completo y cierre anticipado',()=>{
@@ -105,7 +106,7 @@ test('un año sin calendario no se clasifica como laborable',()=>{
  const unknown=rows(['2028-01-04','2028-01-11','2028-01-18'],[['08:00',0],['08:15',0]]);
  const known=rows(mondays,[['08:00',20],['08:15',24]]);
  assert.deepEqual(recommend([...known,...unknown],info),{
-  slots:[slot(0,480,22)],hasHoliday:false,calendarIncomplete:true
+  slots:[slot(0,480,22)],calendarIncomplete:true
  });
 });
 
@@ -116,7 +117,7 @@ test('el mapa de calor general conserva las observaciones fuera del horario de f
  assert.deepEqual(dailyBuckets(pattern,[day],info)[0][19-6],{mean:60,days:1});
 });
 
-test('muestra la mejor franja de cada día semanal con datos y una aparte para festivos',()=>{
+test('muestra los siete días semanales con datos y calcula los festivos aparte',()=>{
  const pattern=rows([...Array.from({length:7},(_,weekday)=>
   [2,9,16].map(monday=>'2026-11-'+String(monday+weekday).padStart(2,'0'))).flat(),
   '2026-12-08','2026-12-25','2026-12-26'],
@@ -154,4 +155,37 @@ test('una hora puede acabar a las 22:30 y respeta un cierre anticipado en festiv
   [['13:00',10],['13:15',10],['13:30',10],['13:45',10]]);
  assert.deepEqual(recommend(holidays,info).slots,[slot(HOLIDAY,780,10)]);
  assert.deepEqual(recommend(holidays,info,60).slots,[]);
+});
+
+test('elige una hora por tramo y por día según el aforo de la hora completa',()=>{
+ const pattern=rows(mondays,[
+  ['11:00',20],['11:15',20],['11:30',20],['11:45',20],
+  ['12:00',40],['12:15',40],['12:30',40],['12:45',40],
+  ['17:00',80],['17:15',80],['17:30',30],['17:45',30],
+  ['18:00',22],['18:15',22]
+ ]);
+ assert.deepEqual(recommend(pattern,info,60).slots,[
+  slot(0,660,20,3,60),slot(0,720,40,3,60),slot(0,1050,26,3,60)
+ ]);
+});
+
+test('una hora no puede cruzar las 12:00 ni las 17:00',()=>{
+ const pattern=rows(mondays,[
+  ['11:30',5],['11:45',5],['12:00',10],['12:15',10],
+  ['16:30',20],['16:45',20],['17:00',30],['17:15',30]
+ ]);
+ assert.deepEqual(recommend(pattern,info).slots,[
+  slot(0,690,5),slot(0,720,10),slot(0,1020,30)
+ ]);
+ assert.deepEqual(recommend(pattern,info,60).slots,[]);
+});
+
+test('puede terminar a las 17:00 y no ofrece horas después del cierre dominical',()=>{
+ const ordinary=rows(mondays,[['16:00',32],['16:15',32],['16:30',32],['16:45',32]]);
+ const sunday=rows(['2026-11-22','2026-11-29','2026-12-06'],[
+  ['13:00',18],['13:15',18],['13:30',18],['13:45',18],['17:00',0],['17:15',0],['17:30',0],['17:45',0]
+ ]);
+ assert.deepEqual(recommend([...ordinary,...sunday],info,60).slots,[
+  slot(0,960,32,3,60),slot(6,780,18,3,60)
+ ]);
 });
