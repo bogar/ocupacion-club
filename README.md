@@ -9,7 +9,8 @@ Panel web público, sin identificación del centro ni detalles de su proveedor.
 - **Resumen del periodo elegido:** media, máximo, mínimo y número de días con observaciones.
 - **Evolución legible a gran escala:** lecturas originales para hoy, agrupación horaria para 7 días y agrupación diaria para 30 días o un mes completo. Cada grupo muestra tanto la media como el máximo observado.
 - **Perfil horario:** comparación de días laborables y fines de semana, sin incluir una categoría hasta tener al menos tres jornadas. Las medias se calculan por día primero, evitando dar más peso a las horas con más lecturas.
-- **Mapa de calor con selector temporal:** vista **Habitual** (por defecto, últimos 30 días o mes seleccionado), **Hoy**, **Ayer**, **7 días naturales** y **Otros lunes/martes/...** (media del mismo día de la semana en las 8 semanas anteriores, sin incluir hoy). Las vistas de un solo día ocupan una fila y los 7 días se ordenan cronológicamente. Los huecos indican ausencia de lecturas, no ocupación cero. Las recomendaciones de horarios tranquilos siguen basándose en al menos tres jornadas por franja, con los últimos 30 días o el mes elegido.
+- **Mapa de calor con selector temporal:** vista **Habitual** (por defecto, últimos 30 días o mes seleccionado), **Hoy**, **Ayer**, **7 días naturales** y **Otros lunes/martes/...** (media del mismo día de la semana en las 8 semanas anteriores, sin incluir hoy). Las vistas de un solo día ocupan una fila y los 7 días se ordenan cronológicamente. Los huecos indican ausencia de lecturas, no ocupación cero.
+- **Franjas tranquilas para fitness:** intervalos de 30 minutos dentro del horario de la sala, con el aforo medido del club como referencia. Se usa el mes seleccionado o los últimos 30 días y se exigen al menos tres jornadas comparables con lecturas en ambos cuartos de hora. Cada jornada pesa lo mismo y los festivos se calculan por separado.
 - **Estado de actualización:** aviso si la última lectura supera 20 minutos o si falla la consulta de datos.
 
 El panel utiliza el histórico reciente `data/ocupacion.csv`, con el formato:
@@ -36,6 +37,13 @@ Las funciones de fechas del mapa de calor tienen pruebas sin dependencias extern
 `node --test test/heatmap-model.test.js`. Todos los periodos usan días naturales de
 `Europe/Madrid`; el navegador no solicita nuevos endpoints ni descarga archivos
 mensuales adicionales al cambiar entre estos filtros.
+
+El horario de fitness y sus excepciones por fecha se actualizan en
+`assets/fitness-model.js`. El calendario reúne los festivos estatales,
+autonómicos y locales de Barcelona de [2026](https://guia.barcelona.cat/detall/festes-estatals-i-autonomiques-a-catalunya-i-locals-a-barcelona-al-2026_99400735671.html)
+y [2027](https://guia.barcelona.cat/detall/festes-estatals-i-autonomiques-a-catalunya-i-locals-a-barcelona-al-2027_99400777767.html).
+Las recomendaciones omiten los años sin calendario y excluyen los cierres
+completos registrados en las excepciones.
 
 ## Publicación de la web y de los datos
 
