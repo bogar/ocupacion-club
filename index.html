@@ -15,7 +15,8 @@
   <script src="assets/desglose-archive.js?v=20261123" defer></script>
   <script src="assets/prevision-model.js?v=20261123-actual" defer></script>
   <script src="assets/gaps-model.js?v=20261124" defer></script>
-  <script src="assets/app.js?v=20261124-huecos" defer></script>
+  <script src="assets/fitness-model.js?v=20261207" defer></script>
+  <script src="assets/app.js?v=20261207-fitness" defer></script>
   <script src="assets/insights.js" defer></script>
   <script src="assets/rooms.js" defer></script>
 </head>
@@ -66,8 +67,8 @@
       <article class="panel insight-card">
         <div class="panel-overline">Descubre tus mejores horas</div>
         <h2>Menos gente.<br><span>Mejor momento.</span></h2>
-        <p id="insightText">A medida que tengamos más registros podremos distinguir las franjas que suelen estar más tranquilas.</p>
-        <a class="insight-link" href="#patterns">Explorar patrones <span aria-hidden="true">↗</span></a>
+        <p id="insightText">Buscando franjas tranquilas dentro del horario de fitness.</p>
+        <a class="insight-link" href="#bestTitle">Ver franjas de fitness <span aria-hidden="true">↗</span></a>
         <div class="insight-decoration" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       </article>
     </section>
@@ -182,8 +183,9 @@
     </section>
 
     <section class="panel section-panel recommendations" aria-labelledby="bestTitle">
-      <div class="section-header"><div><div class="eyebrow muted">Planifica tu visita</div><h2 id="bestTitle">Franjas habitualmente tranquilas</h2><p class="section-subtitle">Opciones orientativas basadas en varias jornadas con lecturas reales.</p></div><div class="scope-pill" id="recommendationsScope">Últimos 30 días</div></div>
+      <div class="section-header"><div><h2 id="bestTitle">Franjas habitualmente tranquilas</h2><p class="section-subtitle">Orientación para fitness en su horario de apertura, a partir del aforo de todo el club.</p></div><div class="scope-pill" id="recommendationsScope">Últimos 30 días</div></div>
       <div id="recommendations" class="recommendation-grid"><p class="muted-copy">Recopilando lecturas para encontrar patrones fiables.</p></div>
+      <p class="muted-copy" id="fitnessRecommendationNote" hidden></p>
     </section>
 
     <p class="method-note">Los valores son personas observadas, no porcentajes de ocupación. Las medias describen las lecturas disponibles y no sustituyen la ocupación en tiempo real.</p>

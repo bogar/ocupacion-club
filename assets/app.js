@@ -33,7 +33,7 @@ const average = values => values.reduce((sum,value)=>sum+value,0)/values.length;
 const timeFormat = new Intl.DateTimeFormat('es-ES',{timeZone:zone,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const shortDate = new Intl.DateTimeFormat('es-ES',{timeZone:zone,day:'2-digit',month:'short'});
 const hourFormat = new Intl.DateTimeFormat('es-ES',{timeZone:zone,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-const localParts = new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',hourCycle:'h23'});
+const localParts = new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const monthLabelFormat = new Intl.DateTimeFormat('es-ES',{timeZone:'UTC',month:'long',year:'numeric'});
 const heatmapShortDate = new Intl.DateTimeFormat('es-ES',{timeZone:'UTC',day:'numeric',month:'short'});
 const heatmapFullDate = new Intl.DateTimeFormat('es-ES',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -47,6 +47,7 @@ function info(date){
   day:parts.year+'-'+parts.month+'-'+parts.day,
   month:parts.year+'-'+parts.month,
   hour:Number(parts.hour),
+  minute:Number(parts.hour)*60+Number(parts.minute),
   weekday:([6,0,1,2,3,4,5][['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts.weekday)])
  };
  infoCache.set(date,value);
@@ -918,38 +919,43 @@ function renderHeatmap(){
  $('heatmap').setAttribute('aria-label',subtitle);
  heat(grid,labels,caption);
 }
-function recommendations(grid){
+function recommendations(pattern){
  $('recommendationsScope').textContent=selectedMonth?monthLabel(selectedMonth):'Últimos 30 días';
  const target=$('recommendations');target.replaceChildren();
- const candidates=grid.flatMap((day,d)=>day.map((slot,h)=>({...slot,day:d,hour:h+6})))
-  .filter(slot=>slot.days>=3).sort((a,b)=>a.mean-b.mean);
- const picked=[],seenDays=new Set();
- for(const slot of candidates){
-  if(seenDays.has(slot.day))continue;
-  seenDays.add(slot.day);picked.push(slot);
-  if(picked.length===3)break;
- }
- if(!picked.length){
+ const note=$('fitnessRecommendationNote');
+ const {slots,hasHoliday,calendarIncomplete}=window.OcupacionFitness.recommend(pattern,info);
+ const calendarNote='Se han omitido fechas sin calendario de festivos confirmado.';
+ note.textContent=[
+  slots.length&&!hasHoliday?'Festivos sin suficientes datos. Se necesitan al menos tres jornadas comparables.':'',
+  calendarIncomplete?calendarNote:''
+ ].filter(Boolean).join(' ');
+ note.hidden=!note.textContent;
+ if(!slots.length){
   const p=document.createElement('p');p.className='muted-copy';
-  p.textContent='Se necesitan lecturas en al menos tres jornadas distintas de la misma franja para identificar horarios tranquilos.';
+  p.textContent=monthLoading?'Cargando histórico mensual…':monthError?
+   'No se ha podido cargar este periodo.':
+   'Se necesitan lecturas en la misma franja de al menos tres jornadas comparables.';
   target.append(p);
-  $('insightText').textContent='A medida que acumulemos registros, aparecerán aquí los horarios que suelen estar más tranquilos.';
+  $('insightText').textContent='Todavía faltan lecturas comparables para sugerir una franja de fitness.';
   return;
  }
- for(const [index,slot] of picked.entries()){
+ const clock=minutes=>String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+ const isHoliday=slot=>slot.weekday===window.OcupacionFitness.HOLIDAY;
+ for(const slot of slots){
   const e=document.createElement('article');e.className='recommendation';
-  for(const [tag,text,cls] of [
-   ['div','OPCIÓN '+(index+1),'rec-rank'],
-   ['strong',names[slot.day]+' · '+String(slot.hour).padStart(2,'0')+':00',''],
-   ['span',number(Math.round(slot.mean))+' personas de media',''],
-   ['small',slot.days+' jornadas comparadas','']
+  for(const [tag,text] of [
+   ['strong',(isHoliday(slot)?'Festivos':names[slot.weekday])+' · '+clock(slot.start)+'–'+clock(slot.end)],
+   ['span',number(Math.round(slot.mean))+' personas de media en el club'],
+   ['small',slot.days+' jornadas comparadas']
   ]){
-   const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;e.append(n);
+   const n=document.createElement(tag);n.textContent=text;e.append(n);
   }
   target.append(e);
  }
- const best=picked[0];
- $('insightText').textContent='Según el histórico disponible, '+names[best.day].toLowerCase()+' sobre las '+String(best.hour).padStart(2,'0')+':00 es una de las franjas con menos ocupación observada.';
+ const best=slots[0];
+ const day=isHoliday(best)?'un festivo':'el '+names[best.weekday].toLowerCase();
+ $('insightText').textContent='Para planificar una visita a fitness, prueba '+day+' de '+clock(best.start)+
+  ' a '+clock(best.end)+'. La media es del club completo.';
 }
 function renderAnalytics(){
  const rows=selectionRows();
@@ -957,7 +963,7 @@ function renderAnalytics(){
  const pattern=patternRows();
  profile(pattern);
  renderHeatmap();
- recommendations(hourlyBuckets(pattern));
+ recommendations(pattern);
 }
 function updateDayControls(){
  const input=$('daySelect');

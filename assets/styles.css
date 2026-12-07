@@ -129,7 +129,7 @@ h1{font-size:23px;line-height:1.2;letter-spacing:-.85px;font-weight:800;margin:0
 .recommendation strong{font-size:15px;color:#254768}
 .recommendation span{font-size:14px;font-weight:730;color:#2a6586}
 .recommendation small{font-size:11px;color:#879bb1}
-.recommendation .rec-rank{font-size:9px;font-weight:850;letter-spacing:.08em;color:#7a9db7}
+#fitnessRecommendationNote{margin-top:10px}
 .muted-copy{font-size:12px;color:#8997ab;line-height:1.6;margin:2px 0}
 .method-note{font-size:11px;line-height:1.65;text-align:center;color:#8997ac;margin:23px 0 26px}
 footer{font-size:11px;color:#8a99ae;border-top:1px solid #e0e8f2;padding-top:19px;line-height:1.5;flex-wrap:wrap}
