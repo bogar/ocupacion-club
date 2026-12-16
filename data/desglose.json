@@ -8152,17 +8152,94 @@
     },
     {
       "timestamp": "2026-12-16T16:37:30.000Z",
+      "directed": 5,
+      "tennis": 15,
+      "squash": 6,
+      "fronton": 4
+    },
+    {
+      "timestamp": "2026-12-16T16:52:30.000Z",
+      "directed": 5,
+      "tennis": null,
+      "squash": null,
+      "fronton": null
+    },
+    {
+      "timestamp": "2026-12-16T17:07:30.000Z",
+      "directed": 20,
+      "tennis": 15,
+      "squash": 6,
+      "fronton": 4
+    },
+    {
+      "timestamp": "2026-12-16T17:22:30.000Z",
+      "directed": 45,
+      "tennis": null,
+      "squash": null,
+      "fronton": null
+    },
+    {
+      "timestamp": "2026-12-16T17:37:30.000Z",
+      "directed": 45,
+      "tennis": 15,
+      "squash": 6,
+      "fronton": 4
+    },
+    {
+      "timestamp": "2026-12-16T17:52:30.000Z",
+      "directed": 45,
+      "tennis": null,
+      "squash": null,
+      "fronton": null
+    },
+    {
+      "timestamp": "2026-12-16T18:07:30.000Z",
       "directed": null,
       "tennis": 15,
       "squash": 6,
       "fronton": 4
     },
     {
-      "timestamp": "2026-12-16T17:07:30.000Z",
+      "timestamp": "2026-12-16T18:37:30.000Z",
       "directed": null,
       "tennis": 15,
       "squash": 6,
       "fronton": 4
+    },
+    {
+      "timestamp": "2026-12-16T19:07:30.000Z",
+      "directed": null,
+      "tennis": 12,
+      "squash": 4,
+      "fronton": 4
+    },
+    {
+      "timestamp": "2026-12-16T19:22:30.000Z",
+      "directed": 20,
+      "tennis": null,
+      "squash": null,
+      "fronton": null
+    },
+    {
+      "timestamp": "2026-12-16T19:37:30.000Z",
+      "directed": 20,
+      "tennis": 15,
+      "squash": 2,
+      "fronton": 4
+    },
+    {
+      "timestamp": "2026-12-16T19:52:30.000Z",
+      "directed": 20,
+      "tennis": null,
+      "squash": null,
+      "fronton": null
+    },
+    {
+      "timestamp": "2026-12-16T20:07:30.000Z",
+      "directed": null,
+      "tennis": 15,
+      "squash": 6,
+      "fronton": 0
     }
   ]
 }
