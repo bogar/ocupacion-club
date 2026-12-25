@@ -10284,6 +10284,13 @@
       "tennis": null,
       "squash": 6,
       "fronton": 4
+    },
+    {
+      "timestamp": "2026-12-24T20:37:30.000Z",
+      "directed": null,
+      "tennis": null,
+      "squash": 0,
+      "fronton": 4
     }
   ]
 }
