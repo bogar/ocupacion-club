@@ -1,8 +1,8 @@
 {
   "version": 3,
   "metric": "recent_category_estimates",
-  "generated_at": "2026-12-28T17:23:01.899Z",
-  "valid_until": "2026-12-28T17:48:01.899Z",
+  "generated_at": "2026-12-28T17:38:01.864Z",
+  "valid_until": "2026-12-28T18:03:01.864Z",
   "points": [
     {
       "timestamp": "2026-12-28T06:07:30.000Z",
@@ -234,6 +234,13 @@
       "tennis": null,
       "squash": null,
       "fronton": null
+    },
+    {
+      "timestamp": "2026-12-28T17:37:30.000Z",
+      "directed": 30,
+      "tennis": 3,
+      "squash": 6,
+      "fronton": 0
     }
   ]
 }
