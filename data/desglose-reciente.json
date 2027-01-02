@@ -1,8 +1,8 @@
 {
   "version": 3,
   "metric": "recent_category_estimates",
-  "generated_at": "2027-01-02T11:38:01.695Z",
-  "valid_until": "2027-01-02T12:03:01.695Z",
+  "generated_at": "2027-01-02T11:53:01.657Z",
+  "valid_until": "2027-01-02T12:18:01.657Z",
   "points": [
     {
       "timestamp": "2027-01-02T07:07:30.000Z",
