@@ -7,6 +7,14 @@
       "max": 558,
       "days": 12,
       "readings": 2227
+    },
+    {
+      "month": "2026-12",
+      "mean": 202,
+      "min": 1,
+      "max": 603,
+      "days": 30,
+      "readings": 5936
     }
   ]
 }
